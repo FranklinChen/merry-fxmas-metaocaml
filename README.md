@@ -513,6 +513,8 @@ For `x^16`, on the same machine and day, typical of five runs:
 
 Unrolling the loop now gains almost nothing: in native code its bookkeeping costs little beside sixteen multiplications. Removing halving's tests and recursive calls still makes it twice as fast.
 
+GitHub's machines agree (2026-12-30): on an AMD EPYC 7763, an Intel Xeon 8573C and an Apple M1, unrolling changed the time by less than a tenth. The order of the multiplications can matter far more. This loop computes `x * !result`, like the generated code. With `!result * x` it seems to take about 17 ns on the Xeon instead of 30 (that run did not name its processor, but its other figures match). The answer is the same, but OCaml compiles the two orders differently. So when you compare generated code with ordinary code, let them differ in one thing only.
+
 And lesson 2's trap seems to have gone. That is only because the native compiler merges repeated arithmetic. It cannot merge work that has side effects: compiled natively, `noisy` would still print twice.
 
 ## Exercises
