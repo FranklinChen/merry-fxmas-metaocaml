@@ -22,7 +22,7 @@ let rec repeat_message_staged n =
     ()
   end
 
-  test/print_code.expected pins down the exact code BER MetaOCaml
+  test/generated_code.expected pins down the exact code BER MetaOCaml
   produces.
 *)
 let action_code = repeat_message_staged 25

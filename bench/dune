@@ -1,5 +1,22 @@
-; A toy benchmark, run with `dune exec bench`. It is not installed.
-(executable
- (name bench)
+; What staging costs and what it saves. Not installed, and not tests: their
+; numbers differ from run to run.
+;
+;   dune exec ./bench/bench.exe     generated and compiled while running
+;   dune exec ./bench/native.exe    generated and compiled when built
+
+(executables
+ (names bench generate_powers)
+ (modules bench generate_powers rivals)
  (modes byte)
- (libraries unix metaocaml_byte power_staged))
+ (libraries metaocaml_byte merry_fxmas contest))
+
+(rule
+ (with-stdout-to
+  powers.ml
+  (run %{exe:generate_powers.bc})))
+
+(executable
+ (name native)
+ (modules native powers)
+ (modes exe)
+ (libraries contest))

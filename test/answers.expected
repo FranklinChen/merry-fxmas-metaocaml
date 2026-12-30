@@ -1,0 +1,47 @@
+-- 1, moving the escape
+.<
+(((); Stdlib.print_endline "Merry Christmas Bill 1!");
+ Stdlib.print_endline "Merry Christmas Bill 2!");
+Stdlib.print_endline "Merry Christmas Bill 3!">.
+-- 1, recursing upward
+.<
+Stdlib.print_endline "Merry Christmas Bill 1!";
+Stdlib.print_endline "Merry Christmas Bill 2!";
+Stdlib.print_endline "Merry Christmas Bill 3!";
+()>.
+-- 2, power 5
+.<fun x_6 -> x_6 * (x_6 * (x_6 * (x_6 * x_6)))>.
+-- 3, power 5
+.<fun x_7 -> x_7 * (let y_8 = x_7 * x_7 in y_8 * y_8)>.
+-- 3, letl on a variable, and on a computation
+.<fun x_9 -> ((x_9 * x_9), (let t_10 = x_9 + 1 in t_10 * t_10))>.
+-- 4
+.<
+fun name_149 ->
+  Stdlib.print_endline ("Dear " ^ name_149);
+  Stdlib.print_endline "Hey!";
+  Stdlib.print_endline "Hey!";
+  Stdlib.print_endline ("Dear " ^ name_149);
+  Stdlib.print_endline "Hey!";
+  Stdlib.print_endline "Hey!";
+  ()>.
+-- 5, lesson 1
+.<
+let rec count_down_1 n_2 =
+  if n_2 > 0
+  then
+    (Stdlib.print_endline
+       ("Merry Christmas Bill " ^ ((Stdlib.string_of_int n_2) ^ "!"));
+     count_down_1 (n_2 - 1)) in
+count_down_1>.
+-- 5, a carol
+.<
+fun n_150 name_151 ->
+  for i_152 = n_150 downto 1 do
+    Stdlib.print_endline (name_151 ^ (", " ^ (Stdlib.string_of_int i_152)))
+  done>.
+-- 6
+refused
+let greet =
+  fun name_5 ->
+    Stdlib.print_endline ((Stdlib.String.uppercase_ascii name_5) ^ "!")

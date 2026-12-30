@@ -1,0 +1,4 @@
+(library
+ (name support)
+ (modes byte)
+ (libraries unix metaocaml_byte merry_fxmas qcheck-core))

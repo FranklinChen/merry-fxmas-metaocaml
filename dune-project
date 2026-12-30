@@ -2,8 +2,8 @@
 
 (name merry-fxmas)
 
-; merry-fxmas.opam is generated from this file by `dune build`; edit the
-; package metadata here, never in the .opam file.
+; merry-fxmas.opam is generated from this file: `dune build @opam`, then
+; `dune promote`. Edit the package metadata here, never in the .opam file.
 (generate_opam_files true)
 
 (source
@@ -17,9 +17,9 @@
 
 (package
  (name merry-fxmas)
- (synopsis "Say \"Merry Christmas\" 25 times counting down, using BER MetaOCaml staging")
+ (synopsis "Multi-stage programming in four Christmas lessons, using BER MetaOCaml")
  (description
-  "A tiny demonstration of multi-stage programming: a generator builds, at run time, straight-line code that prints a countdown of greetings, then compiles and runs that code with BER MetaOCaml.")
+  "A short course in multi-stage programming: programs that generate code at run time, then compile and run it with BER MetaOCaml. The lessons unroll a countdown of greetings, specialize a power function, turn an interpreter for carols into a compiler, and ship what it generates as a native program.")
  (depends
   ; See docs/ARCHITECTURE.md, "The compiler is the dependency".
   (ocaml-variants
@@ -28,4 +28,8 @@
   ; `metaocaml` META; see docs/ARCHITECTURE.md, "The `metaocaml` findlib
   ; library needs `ocamlfind`".
   base-metaocaml-ocamlfind
-  ocamlfind))
+  ocamlfind
+  (qcheck-core
+   (and
+    :with-test
+    (>= 0.91)))))

@@ -1,0 +1,36 @@
+; Lesson 4: a native program with no MetaOCaml in it. See docs/ARCHITECTURE.md,
+; "Generating at build time".
+
+(executable
+ (name generate)
+ (modules generate)
+ (modes byte)
+ (libraries metaocaml_byte merry_fxmas))
+
+; Promoted into the source tree, and committed, so that it can be read. A plain
+; (mode promote) rule would be skipped by release builds, `dune build -p`, which
+; would then use the committed song; one with (only ...) is not.
+
+(rule
+ (mode
+  (promote
+   (only song.ml)))
+ (action
+  (with-stdout-to
+   song.ml
+   (run %{exe:generate.bc}))))
+
+; The song exists only as native code, so a bytecode program cannot link it. Do
+; not add merry_fxmas or metaocaml_byte to the program's libraries.
+
+(library
+ (name song)
+ (modules song)
+ (modes native))
+
+(executable
+ (name main)
+ (public_name merry-fxmas-standalone)
+ (modules main)
+ (modes exe)
+ (libraries song))

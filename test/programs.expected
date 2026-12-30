@@ -1,0 +1,99 @@
+$ merry-fxmas-power "5" "3"
+linear:
+.<fun x_1 -> x_1 * (x_1 * (x_1 * (x_1 * (x_1 * 1))))>.
+result: 243
+
+squaring, duplicated:
+.<fun x_2 -> x_2 * ((x_2 * x_2) * (x_2 * x_2))>.
+result: 243
+
+squaring, shared:
+.<fun x_3 -> x_3 * (let y_5 = let y_4 = x_3 in y_4 * y_4 in y_5 * y_5)>.
+result: 243
+
+exit 0
+
+$ merry-fxmas-power "0" "-7"
+linear:
+.<fun x_1 -> 1>.
+result: 1
+
+squaring, duplicated:
+.<fun x_2 -> 1>.
+result: 1
+
+squaring, shared:
+.<fun x_3 -> 1>.
+result: 1
+
+exit 0
+
+$ merry-fxmas-power "-1" "2"
+exponent: -1 is negative
+usage: merry-fxmas-power EXPONENT BASE
+exit 2
+
+$ merry-fxmas-power "0x10" "2"
+exponent: "0x10" is not a decimal integer, or is too large
+usage: merry-fxmas-power EXPONENT BASE
+exit 2
+
+$ merry-fxmas-power "10001" "2"
+exponent: 10001 is more than 10000
+usage: merry-fxmas-power EXPONENT BASE
+exit 2
+
+$ merry-fxmas-power "2" "two"
+base: "two" is not an integer
+usage: merry-fxmas-power EXPONENT BASE
+exit 2
+
+$ merry-fxmas-power "2"
+expected two arguments
+usage: merry-fxmas-power EXPONENT BASE
+exit 2
+
+$ merry-fxmas-carol "2" "Ann \"Lee\""
+.<
+fun name_1 ->
+  Stdlib.print_endline ("Dear " ^ (name_1 ^ ","));
+  Stdlib.print_endline ("Merry Christmas 2, " ^ (name_1 ^ "!"));
+  Stdlib.print_endline ("Merry Christmas 1, " ^ (name_1 ^ "!"));
+  ()>.
+
+Dear Ann "Lee",
+Merry Christmas 2, Ann "Lee"!
+Merry Christmas 1, Ann "Lee"!
+exit 0
+
+$ merry-fxmas-carol "0" ""
+.<fun name_1 -> Stdlib.print_endline ("Dear " ^ (name_1 ^ ",")); ()>.
+
+Dear ,
+exit 0
+
+$ merry-fxmas-carol "many" "Ann"
+count: "many" is not a decimal integer, or is too large
+usage: merry-fxmas-carol COUNT NAME
+exit 2
+
+$ merry-fxmas-carol "1000000000" "Ann"
+count: 1000000000 is more than 10000
+usage: merry-fxmas-carol COUNT NAME
+exit 2
+
+$ merry-fxmas-carol
+expected two arguments
+usage: merry-fxmas-carol COUNT NAME
+exit 2
+
+$ merry-fxmas-standalone "Ann Lee"
+Dear Ann Lee,
+Merry Christmas 3, Ann Lee!
+Merry Christmas 2, Ann Lee!
+Merry Christmas 1, Ann Lee!
+exit 0
+
+$ merry-fxmas-standalone
+usage: merry-fxmas-standalone NAME
+exit 2

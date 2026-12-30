@@ -1,3 +1,4 @@
+-- countdown, 25
 .<
 Stdlib.print_endline "Merry Christmas Bill 25!";
 Stdlib.print_endline "Merry Christmas Bill 24!";
@@ -25,3 +26,44 @@ Stdlib.print_endline "Merry Christmas Bill 3!";
 Stdlib.print_endline "Merry Christmas Bill 2!";
 Stdlib.print_endline "Merry Christmas Bill 1!";
 ()>.
+-- countdown, 0
+.<()>.
+-- power, linear, 0
+.<fun x_1 -> 1>.
+-- power, linear, 1
+.<fun x_2 -> x_2 * 1>.
+-- power, linear, 5
+.<fun x_3 -> x_3 * (x_3 * (x_3 * (x_3 * (x_3 * 1))))>.
+-- power, linear, 8
+.<
+fun x_4 -> x_4 * (x_4 * (x_4 * (x_4 * (x_4 * (x_4 * (x_4 * (x_4 * 1)))))))>.
+-- power, squaring, duplicated, 0
+.<fun x_5 -> 1>.
+-- power, squaring, duplicated, 1
+.<fun x_6 -> x_6>.
+-- power, squaring, duplicated, 5
+.<fun x_7 -> x_7 * ((x_7 * x_7) * (x_7 * x_7))>.
+-- power, squaring, duplicated, 8
+.<fun x_8 -> ((x_8 * x_8) * (x_8 * x_8)) * ((x_8 * x_8) * (x_8 * x_8))>.
+-- power, squaring, shared, 0
+.<fun x_9 -> 1>.
+-- power, squaring, shared, 1
+.<fun x_10 -> x_10>.
+-- power, squaring, shared, 5
+.<
+fun x_11 -> x_11 * (let y_13 = let y_12 = x_11 in y_12 * y_12 in y_13 * y_13)>.
+-- power, squaring, shared, 8
+.<
+fun x_14 ->
+  let y_17 = let y_16 = let y_15 = x_14 in y_15 * y_15 in y_16 * y_16 in
+  y_17 * y_17>.
+-- carol, empty
+.<fun name_18 -> ()>.
+-- carol, known text merged around the name
+.<
+fun name_19 ->
+  Stdlib.print_endline "";
+  Stdlib.print_endline ("Dear old " ^ (name_19 ^ ", hello"));
+  Stdlib.print_endline "Merry Christmas 2!";
+  Stdlib.print_endline "Merry Christmas 1!";
+  ()>.

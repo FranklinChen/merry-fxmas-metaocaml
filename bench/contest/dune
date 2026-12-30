@@ -1,0 +1,12 @@
+; No MetaOCaml here, so that the native benchmark can use it too.
+;
+; No -g, dune's default: with it ocamlc leaves the loop's local ref on the heap,
+; which slows ordinary bytecode down and so flatters staging.
+
+(library
+ (name contest)
+ (modes byte native)
+ (flags
+  (:standard \ -g))
+ (ocamlc_flags
+  (:standard \ -g)))

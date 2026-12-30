@@ -1,0 +1,6 @@
+; Answers to the README's exercises; test/answers.ml checks them.
+
+(library
+ (name solutions)
+ (modes byte)
+ (libraries metaocaml_byte merry_fxmas))

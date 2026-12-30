@@ -1,46 +1,116 @@
-; See docs/ARCHITECTURE.md, "Why two tests".
+; See docs/ARCHITECTURE.md, "What each test guards".
 
-; The installed executable's output, end to end.
+; A test whose output is diffed writes it inside the runtest action. As a target
+; of its own, or in a (test) stanza, `dune build` would build it too, and so fail
+; whenever the test fails.
 
-(rule
- (with-stdout-to
-  main.output
-  (run %{bin:merry-fxmas})))
-
-(rule
- (alias runtest)
- (action
-  (diff main.expected main.output)))
-
-; Installed power executable's output (generated code plus its result).
-
-(rule
- (with-stdout-to
-  power.output
-  (run %{bin:power})))
+; The installed merry-fxmas's output, in full.
 
 (rule
  (alias runtest)
  (action
-  (diff power.expected power.output)))
+  (progn
+   (with-stdout-to
+    main.output
+    (run %{bin:merry-fxmas}))
+   (diff? main.expected main.output))))
 
-; The generated code itself; dune diffs print_code's output against
-; print_code.expected.
+; The generated code of every lesson, and of the answers to the README's
+; exercises, whose results answers.ml checks too.
+
+(executables
+ (names generated_code answers programs)
+ (modules generated_code answers programs)
+ (modes byte)
+ (libraries metaocaml_byte merry_fxmas support solutions))
+
+(rule
+ (alias runtest)
+ (action
+  (progn
+   (with-stdout-to
+    generated_code.output
+    (run %{exe:generated_code.bc}))
+   (diff? generated_code.expected generated_code.output))))
+
+(rule
+ (alias runtest)
+ (action
+  (progn
+   (with-stdout-to
+    answers.output
+    (run %{exe:answers.bc}))
+   (diff? answers.expected answers.output))))
+
+; What the programs do with good and bad arguments.
+
+(rule
+ (alias runtest)
+ (deps
+  %{bin:merry-fxmas-power}
+  %{bin:merry-fxmas-carol}
+  %{bin:merry-fxmas-standalone})
+ (action
+  (progn
+   (with-stdout-to
+    programs.output
+    (run %{exe:programs.bc}))
+   (diff? programs.expected programs.output))))
+
+; Laws that the generated code must keep, on random inputs.
 
 (test
- (name power_code)
+ (name laws)
+ (modules laws)
  (modes byte)
- (libraries metaocaml_byte power_staged))
+ (libraries metaocaml_byte merry_fxmas support qcheck-core.runner))
 
-; Algebraic sanity checks on the specialized functions: these exercise a
-; case the generated-code test does not (n = 0) and a result it does not
-; (2 ** 5 == 32).
-(test
- (name power_values)
- (modes byte)
- (libraries metaocaml_byte power_staged))
+; Whether the tests above notice faults: `dune exec ./test/mutants.exe`.
 
-(test
- (name print_code)
+(executable
+ (name mutants)
+ (modules mutants)
  (modes byte)
- (libraries metaocaml_byte merry_fxmas))
+ (libraries str unix))
+
+; Every example in the README. readme_check writes the README as it should be;
+; `dune promote` accepts the corrections. The compiler's messages must not
+; depend on whether `dune test` runs in a colour terminal, or on a debugging
+; setting such as OCAMLRUNPARAM=b, hence the setenvs.
+
+(executable
+ (name readme_check)
+ (modules readme_check)
+ (modes byte)
+ (libraries str))
+
+(rule
+ (alias runtest)
+ (deps
+  (glob_files %{project_root}/src/*.{ml,mli})
+  (glob_files %{project_root}/bin/*.ml)
+  (glob_files %{project_root}/bench/*.{ml,mli})
+  (glob_files %{project_root}/standalone/*.ml)
+  (glob_files %{project_root}/solutions/*.ml)
+  (glob_files *.ml)
+  %{bin:metaocaml}
+  %{bin:merry-fxmas}
+  %{bin:merry-fxmas-power}
+  %{bin:merry-fxmas-carol}
+  %{bin:merry-fxmas-standalone}
+  %{project_root}/README.md)
+ (action
+  (progn
+   (setenv
+    OCAML_COLOR
+    never
+    (setenv
+     OCAML_ERROR_STYLE
+     contextual
+     (setenv
+      OCAMLRUNPARAM
+      ""
+      (chdir
+       %{project_root}
+       (run %{exe:readme_check.bc} README.md test/README.corrected)))))
+   (diff? %{project_root}/README.md README.corrected))))

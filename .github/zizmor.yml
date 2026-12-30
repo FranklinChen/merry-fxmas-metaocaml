@@ -1,0 +1,7 @@
+# Actions are pinned to a major version tag and not to a commit's hash; see
+# AGENTS.md, "CI uses the latest releases".
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin

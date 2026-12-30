@@ -1,39 +1,36 @@
 (*
-  A rough, wall-clock comparison of a plain recursive power against its
-  staged sibling. It is not meant to be publication-grade: byte code, a
-  tiny exponent and no warm-up. Its purpose is only to make the
-  specialization that appears in `print_code.expected` measurable.
-*)
+  Is generating a specialized power function while the program runs worth it?
+  Compare each generated function with ordinary code using the same algorithm,
+  and set the saving against the time spent generating and compiling. Everything
+  here, the generated code included, is bytecode. native.ml has the other case.
 
-let plain n x =
-  let rec loop acc i =
-    if i <= 0 then acc else loop (acc * x) (i - 1)
+  The first compilation in a process costs a little extra. A throwaway one takes
+  that cost, so that it does not fall on whichever strategy comes first.
+*)
+open Merry_fxmas
+
+let measure strategy =
+  let staged, compile =
+    Contest.seconds (fun () ->
+        Runcode.run (Power.specialize strategy Rivals.exponent))
   in
-  loop 1 n
+  let algorithm = Rivals.of_strategy strategy in
+  let ordinary =
+    Contest.ns_per_call (Contest.ordinary algorithm Contest.exponent)
+  in
+  let staged = Contest.ns_per_call staged in
+  let saving = ordinary -. staged in
+  let pay_back =
+    if saving > 0. then Printf.sprintf "%.0f" (compile *. 1e9 /. saving)
+    else "never"
+  in
+  Printf.printf "%-22s %-8s %9.0f %9.0f %12.0f %18s\n" (Power.name strategy)
+    (Contest.algorithm_name algorithm)
+    ordinary staged (compile *. 1e6) pay_back
 
 let () =
-  let n = 8 in
-  let iters = 100_000 in
-  let start_plain = Unix.gettimeofday () in
-  let plain_sum = ref 0 in
-  for _ = 1 to iters do
-    plain_sum := !plain_sum + plain n 2
-  done;
-  let t_plain = Unix.gettimeofday () -. start_plain in
-  let f = Runcode.run (Power_staged.power_fun n) in
-  (* Force compilation of the staged body before timing, so the measured
-     loop reflects running it rather than generating it. *)
-  ignore (f 2);
-  let start_staged = Unix.gettimeofday () in
-  let staged_sum = ref 0 in
-  for _ = 1 to iters do
-    staged_sum := !staged_sum + f 2
-  done;
-  let t_staged = Unix.gettimeofday () -. start_staged in
-  if !plain_sum <> !staged_sum then
-    failwith "benchmark disagreement: staged and plain results differ";
-  Printf.printf "plain:   %8.4f s  (%d iterations, result %d)\n"
-    t_plain iters !plain_sum;
-  Printf.printf "staged:  %8.4f s  (%d iterations, result %d)\n"
-    t_staged iters !staged_sum;
-  Printf.printf "speedup: %6.2f\n" (t_plain /. t_staged)
+  Runcode.run .< () >.;
+  Printf.printf "x to the %d, bytecode, ns per call\n\n" Contest.exponent;
+  Printf.printf "%-22s %-8s %9s %9s %12s %18s\n" "strategy" "against"
+    "ordinary" "staged" "compile, us" "calls to pay back";
+  List.iter measure Power.strategies

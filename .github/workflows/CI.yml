@@ -64,5 +64,19 @@ jobs:
       - name: Test
         run: opam exec -- dune test
 
+      # Building rewrites standalone/song.ml; fails if the committed one is old.
+      - name: Check generated song is up to date
+        run: git diff --exit-code standalone/song.ml
+
+      # As `opam install` would build it.
+      - name: Release build
+        run: opam exec -- dune build -p merry-fxmas @install
+
       - name: Run
-        run: opam exec -- dune exec merry-fxmas
+        run: |
+          opam exec -- dune exec merry-fxmas
+          opam exec -- dune exec merry-fxmas-power -- 8 2
+          opam exec -- dune exec merry-fxmas-carol -- 3 Bill
+          opam exec -- dune exec merry-fxmas-standalone -- Bill
+          opam exec -- dune exec ./bench/bench.exe
+          opam exec -- dune exec ./bench/native.exe
