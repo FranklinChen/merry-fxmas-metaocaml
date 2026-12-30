@@ -78,5 +78,14 @@ jobs:
           opam exec -- dune exec merry-fxmas-power -- 8 2
           opam exec -- dune exec merry-fxmas-carol -- 3 Bill
           opam exec -- dune exec merry-fxmas-standalone -- Bill
+
+      # The runners' processors differ, and so do the figures.
+      - name: Benchmarks
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            sysctl -n machdep.cpu.brand_string
+          else
+            lscpu | grep 'Model name'
+          fi
           opam exec -- dune exec ./bench/bench.exe
           opam exec -- dune exec ./bench/native.exe

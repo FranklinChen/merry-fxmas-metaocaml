@@ -9,12 +9,16 @@ let algorithm_name = function
   | Halving -> "halving"
 
 (* On plain integers. [Power.unstaged] would flatter staging: it takes the
-   exponent apart through [Nat] on every call. *)
+   exponent apart through [Nat] on every call.
+
+   Each multiplies in the same order as the generated code it is compared with.
+   The order changes nothing in the result, but ocamlopt compiles [a * b] and
+   [b * a] differently, so another order would be measured along with staging. *)
 
 let loop n x =
   let result = ref 1 in
   for _ = 1 to n do
-    result := !result * x
+    result := x * !result
   done;
   !result
 

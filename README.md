@@ -418,15 +418,15 @@ Not always. Generated code must be compiled while the program runs, and that cos
 $ dune exec ./bench/bench.exe
 ```
 
-For `x^16`, in bytecode, on an Apple M3 Ultra (2026-12-29, typical of eight runs). Each strategy is compared with an ordinary function that recurses or loops in the same way:
+For `x^16`, in bytecode, on an Apple M3 Ultra (2026-12-30, typical of five runs). Each strategy is compared with an ordinary function that recurses or loops in the same way, and multiplies in the same order:
 
 | Strategy | Ordinary code | Generated code | Generate and compile | Calls to pay back |
 | --- | --- | --- | --- | --- |
-| `Linear` | loop, 97 ns | 26 ns | 1.0 ms | about 14,000 |
-| `Squaring_duplicated` | halving, 58 ns | 27 ns | 1.1 ms | about 35,000 |
-| `Squaring_shared` | halving, 58 ns | 13 ns | 0.7 ms | about 15,000 |
+| `Linear` | loop, 92 ns | 26 ns | 1.0 ms | about 16,000 |
+| `Squaring_duplicated` | halving, 57 ns | 27 ns | 1.1 ms | about 35,000 |
+| `Squaring_shared` | halving, 57 ns | 12 ns | 0.7 ms | about 16,000 |
 
-So the generated functions are about 2 to 4.5 times faster, and still a loss unless they are called many thousands of times. The trap is expensive too. The duplicated code multiplies 15 times where ordinary halving multiplies 4 times, so it gains least, and it takes longest to compile because there is most of it.
+So the generated functions are about 2 to 5 times faster, and still a loss unless they are called many thousands of times. The trap is expensive too. The duplicated code multiplies 15 times where ordinary halving multiplies 4 times, so it gains least, and it takes longest to compile because there is most of it.
 
 Generating while the program runs pays when stage 1 runs once and stage 2 runs often. If everything stage 1 needs is known before the program even starts, there is a better way.
 
@@ -503,17 +503,15 @@ The compile time has moved into the build, so there is nothing to pay back. The 
 $ dune exec ./bench/native.exe
 ```
 
-For `x^16`, on the same machine and day, typical of three runs:
+For `x^16`, on the same machine and day, typical of five runs:
 
 | Strategy | Ordinary code | Generated code |
 | --- | --- | --- |
 | `Linear` | loop, 16 ns | 15 ns |
-| `Squaring_duplicated` | halving, 7.7 ns | 3.9 ns |
-| `Squaring_shared` | halving, 7.7 ns | 3.9 ns |
+| `Squaring_duplicated` | halving, 7.5 ns | 4.0 ns |
+| `Squaring_shared` | halving, 7.5 ns | 4.0 ns |
 
 Unrolling the loop now gains almost nothing: in native code its bookkeeping costs little beside sixteen multiplications. Removing halving's tests and recursive calls still makes it twice as fast.
-
-On another processor, unrolling can even lose. In four runs on GitHub's x86-64 Linux machines (2026-12-29 and 30), the generated `Linear` code was slightly faster than the loop twice, and much slower twice: 23 ns against 13. The cause is not established. One suspect is that the two multiply in opposite orders, `!result * x` in the loop and `x * (...)` in the generated code, which OCaml compiles differently. So measure on the machine you care about.
 
 And lesson 2's trap seems to have gone. That is only because the native compiler merges repeated arithmetic. It cannot merge work that has side effects: compiled natively, `noisy` would still print twice.
 
